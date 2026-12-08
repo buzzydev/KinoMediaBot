@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block h1 %}{{ ('#' ~ c.code ~ ' ' ~ c.title) if c else "➕ Yangi kontent" }}{% endblock %}
+{% block body %}
+{% if c %}<div class="card"><div class="inline"><span class="badge">{{ STATUS_LABELS[c.status] }}</span><span class="muted">👁 {{ c.views_count }} · 📥 {{ c.downloads_count }}</span>
+{% for s in allowed %}<form method="post" action="/content/{{ c.id }}/status" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status" value="{{ s }}"><button class="{{ 'ok' if s=='published' else 'ghost' }} sm">→ {{ STATUS_LABELS[s] }}</button></form>{% endfor %}
+{% if can_delete %}<form method="post" action="/content/{{ c.id }}/delete" data-confirm="Kontent butunlay o'chiriladi. Davom etasizmi?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger sm">🗑 O'chirish</button></form>{% endif %}
+</div></div>{% endif %}
+<div class="card"><form method="post" action="{{ '/content/' ~ c.id if c else '/content/new' }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="row">
+<div><label>Nomi *</label><input name="title" value="{{ c.title if c else '' }}" required></div>
+<div><label>Original nomi</label><input name="original_title" value="{{ (c.original_title or '') if c else '' }}"></div>
+<div><label>Turi</label><select name="content_type">{% for t in types %}<option value="{{ t }}" {{ 'selected' if c and c.content_type==t }}>{{ t }}</option>{% endfor %}</select></div>
+<div><label>Yili</label><input name="year" type="number" min="1880" max="2100" value="{{ (c.year or '') if c else '' }}"></div>
+<div><label>Davlati</label><input name="country" value="{{ (c.country or '') if c else '' }}"></div>
+<div><label>Davomiyligi (daq.)</label><input name="duration_minutes" type="number" min="1" value="{{ (c.duration_minutes or '') if c else '' }}"></div>
+<div><label>Reyting (0–10)</label><input name="rating" value="{{ (c.rating if c and c.rating is not none else '') }}"></div>
+<div><label>Til</label><input name="language" value="{{ (c.language or '') if c else '' }}"></div>
+</div>
+<label>Tavsif</label><textarea name="description">{{ (c.description or '') if c else '' }}</textarea>
+<label>Poster Telegram file_id (botga rasm yuboring: admin panel → Poster)</label><input name="poster_file_id" value="{{ (c.poster_file_id or '') if c else '' }}">
+<label>Janrlar</label><div class="chips">{% for g in genres %}<label><input type="checkbox" name="genres" value="{{ g.id }}" {{ 'checked' if g.id in selected }}>{{ g.name }}</label>{% endfor %}</div>
+{% if not c %}
+<h2 style="margin-top:18px">Media (ixtiyoriy)</h2>
+<div class="row"><div><label>Sifat</label><select name="media_quality"><option value="">—</option><option>480p</option><option selected>720p</option><option>1080p</option><option>4K</option></select></div>
+<div><label>Telegram file_id</label><input name="media_file_id"></div><div><label>yoki tashqi havola (https)</label><input name="media_url"></div>
+<div><label>Fayl turi</label><select name="media_type"><option value="video">video</option><option value="document">document</option></select></div></div>
+{% endif %}
+{% if not c or can_edit %}<p><button>💾 Saqlash</button></p>{% endif %}
+</form></div>
+{% if c %}
+<div class="card"><h2>🎞 Media (sifatlar)</h2>
+{% for q in c.qualities %}<form method="post" action="/content/{{ c.id }}/media" class="inline" data-confirm="{{ q }} o'chirilsinmi?"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="quality" value="{{ q }}"><input type="hidden" name="remove" value="1">
+<span class="badge">{{ q }} · {{ 'file_id' if c.media[q].file_id else 'havola' }}</span><button class="danger sm">✖</button></form>{% else %}<p class="muted">Media yo'q</p>{% endfor %}
+{% if can_edit %}<form method="post" action="/content/{{ c.id }}/media"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="row">
+<div><label>Sifat</label><select name="quality"><option>480p</option><option selected>720p</option><option>1080p</option><option>4K</option></select></div>
+<div><label>file_id</label><input name="file_id"></div><div><label>yoki havola</label><input name="url"></div>
+<div><label>Turi</label><select name="type"><option>video</option><option>document</option></select></div></div><p><button class="ghost">➕ Media qo'shish/almashtirish</button></p></form>{% endif %}
+</div>
+{% if c.content_type not in ('movie','cartoon') %}
+<div class="card"><h2>📺 Qismlar</h2><div class="scroll"><table><tr><th>Mavsum</th><th>Qism</th><th>Sifatlar</th><th>👁</th><th></th></tr>
+{% for season, ep in eps %}<tr><td>{{ season }}</td><td>{{ ep.number }}{% if ep.title %} · {{ ep.title }}{% endif %}</td><td>{{ ep.qualities|join(', ') }}{% if ep.media_broken %} <span class="badge b-err">⚠️</span>{% endif %}</td><td>{{ ep.views_count }}</td>
+<td>{% if can_edit %}<form method="post" action="/content/{{ c.id }}/episodes/{{ ep.id }}/delete" data-confirm="Qism o'chirilsinmi?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger sm">🗑</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Qismlar yo'q</td></tr>{% endfor %}</table></div>
+{% if can_edit %}<form method="post" action="/content/{{ c.id }}/episodes"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="row">
+<div><label>Mavsum</label><input name="season" type="number" min="1" value="1"></div><div><label>Qism raqami (bo'sh = avtomatik)</label><input name="number" type="number" min="1"></div>
+<div><label>Sarlavha</label><input name="title"></div><div><label>Sifat</label><select name="quality"><option>480p</option><option selected>720p</option><option>1080p</option><option>4K</option></select></div>
+<div><label>file_id</label><input name="file_id"></div><div><label>yoki havola</label><input name="url"></div>
+<div><label>Turi</label><select name="type"><option>video</option><option>document</option></select></div></div><p><button>➕ Qism qo'shish</button> <span class="muted">Telegram'dan video yuklash uchun botdagi admin panelni ishlating.</span></p></form>{% endif %}</div>
+{% endif %}{% endif %}
+{% endblock %}

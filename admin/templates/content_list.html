@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}{% block h1 %}🎬 Kontentlar{% endblock %}
+{% block body %}
+<div class="card">
+<form method="get" class="inline">
+<input name="q" value="{{ q }}" placeholder="Nom yoki kod" style="min-width:200px">
+<select name="status"><option value="">Barcha holat</option>{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s==status }}>{{ STATUS_LABELS[s] }}</option>{% endfor %}</select>
+<select name="type"><option value="">Barcha tur</option>{% for t in types %}<option value="{{ t }}" {{ 'selected' if t==ctype }}>{{ t }}</option>{% endfor %}</select>
+<button>🔎 Qidirish</button>
+{% if ctx.has('content.create') or ctx.has('content.submit') %}<a class="btn ok" href="/content/new">➕ Qo'shish</a>{% endif %}
+</form></div>
+<div class="card">
+<form method="post" action="/content/bulk" data-confirm="Tanlangan kontentlar yangilansinmi?">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="scroll"><table>
+<tr>{% if ctx.has('content.bulk') %}<th><input type="checkbox" id="select-all" style="width:auto"></th>{% endif %}<th>Kod</th><th>Nomi</th><th>Turi</th><th>Holat</th><th>👁</th><th>📥</th><th></th></tr>
+{% for c in items %}<tr>
+{% if ctx.has('content.bulk') %}<td><input type="checkbox" name="ids" value="{{ c.id }}" style="width:auto"></td>{% endif %}
+<td>#{{ c.code }}</td><td>{{ c.title }}{% if c.media_broken %} <span class="badge b-err">⚠️ media</span>{% endif %}</td><td>{{ c.content_type }}</td>
+<td><span class="badge">{{ STATUS_LABELS[c.status] }}</span></td><td>{{ c.views_count }}</td><td>{{ c.downloads_count }}</td>
+<td><a class="btn ghost sm" href="/content/{{ c.id }}">Ochish</a></td></tr>
+{% else %}<tr><td colspan="8" class="muted">Hech narsa topilmadi</td></tr>{% endfor %}
+</table></div>
+{% if ctx.has('content.bulk') and items %}
+<div class="inline" style="margin-top:12px"><b>Ommaviy amal:</b>
+<select name="action" id="bulk-action"><option value="status">Holatni o'zgartirish</option><option value="type">Turini o'zgartirish</option><option value="genre_add">Janr qo'shish</option></select>
+<select name="value" id="bulk-value">
+<optgroup label="Holat">{% for s in statuses %}<option value="{{ s }}">{{ STATUS_LABELS[s] }}</option>{% endfor %}</optgroup>
+<optgroup label="Tur">{% for t in types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</optgroup>
+<optgroup label="Janr (ID)">{% for g in genres %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
+</select><button>Qo'llash</button></div>
+<p class="muted" style="font-size:12.5px">Amalga mos qiymatni tanlang (Holat / Tur / Janr). Har bir kontent uchun ruxsatlar alohida tekshiriladi.</p>
+{% endif %}
+</form>
+{{ m.pager(page, pages, '&q=' ~ q ~ '&status=' ~ status ~ '&type=' ~ ctype) }}
+<p class="muted">Jami: {{ total }}</p></div>
+{% endblock %}

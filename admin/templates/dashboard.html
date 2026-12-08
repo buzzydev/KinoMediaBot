@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block h1 %}📊 Dashboard{% endblock %}
+{% block body %}
+{% if not d %}<div class="card">Xush kelibsiz, {{ ctx.name }}! Chap menyudan bo'limni tanlang.</div>{% else %}
+<div class="grid g4">
+  <div class="stat"><b>{{ d.users_total }}</b><span>👥 Jami foydalanuvchilar</span></div>
+  <div class="stat"><b>{{ d.users_today }}</b><span>🆕 Bugun</span></div>
+  <div class="stat"><b>{{ d.users_week }}</b><span>📅 Haftalik yangi</span></div>
+  <div class="stat"><b>{{ d.users_month }}</b><span>🗓 Oylik yangi</span></div>
+  <div class="stat"><b>{{ d.active_24h }}</b><span>🟢 Faol (24 soat)</span></div>
+  <div class="stat"><b>{{ d.contents_total }}</b><span>🎬 Jami kontent</span></div>
+  <div class="stat"><b>{{ d.movies }}</b><span>🍿 Kino/serial/multfilm</span></div>
+  <div class="stat"><b>{{ d.anime }}</b><span>🎌 Anime</span></div>
+  <div class="stat"><b>{{ d.views_total }}</b><span>👁 Jami ko'rishlar</span></div>
+  <div class="stat"><b>{{ d.downloads_total }}</b><span>📥 Jami yuklashlar</span></div>
+  <div class="stat"><b>{{ d.pending }}</b><span>⏳ Tasdiq kutayotgan</span></div>
+  <div class="stat"><b>{{ d.open_reports }}</b><span>🚨 Ochiq shikoyat</span></div>
+</div>
+<div class="grid g2" style="margin-top:18px">
+  <div class="card"><h2>Oxirgi 14 kun</h2><canvas id="ch" height="150"></canvas><p class="muted" id="nochart" hidden>Grafik yuklanmadi (Chart.js CDN mavjud emas)</p></div>
+  <div class="card"><h2>🔥 Eng mashhurlar</h2>
+    {% for x in d.top_content %}<p><b>{{ loop.index }}.</b> {{ x.title }} <span class="muted">— 👁 {{ x.views }} · 📥 {{ x.downloads }}</span></p>{% else %}<p class="muted">Hali ma'lumot yo'q</p>{% endfor %}
+  </div>
+</div>
+<div class="card"><h2>📝 Oxirgi admin harakatlari</h2><div class="scroll"><table>
+<tr><th>Vaqt</th><th>Admin</th><th>Amal</th><th>Obyekt</th></tr>
+{% for l in d.recent_logs %}<tr><td>{{ l.created_at.strftime('%d.%m %H:%M') }}</td><td>{{ l.actor_name }}</td><td>{{ l.action }}</td><td>{{ l.target }}</td></tr>{% else %}<tr><td colspan="4" class="muted">Hali yo'q</td></tr>{% endfor %}
+</table></div></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function(){var s={{ series|tojson }};
+if(!window.Chart){document.getElementById('nochart').hidden=false;return}
+new Chart(document.getElementById('ch'),{type:'line',data:{labels:s.labels.map(function(x){return x.slice(5)}),datasets:[
+{label:'Yangi foydalanuvchilar',data:s.users,borderColor:'#6c5ce7',tension:.35},
+{label:"Ko'rishlar",data:s.views,borderColor:'#12b886',tension:.35},
+{label:'Yuklashlar',data:s.downloads,borderColor:'#f59f00',tension:.35}]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})})();
+</script>
+{% endif %}{% endblock %}

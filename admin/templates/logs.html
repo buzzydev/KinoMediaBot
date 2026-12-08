@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}{% block h1 %}📝 Audit loglar{% endblock %}
+{% block body %}<div class="card"><div class="scroll"><table><tr><th>Vaqt</th><th>Admin</th><th>Amal</th><th>Obyekt</th><th>Tafsilot</th><th>Manba</th></tr>
+{% for l in rows %}<tr><td>{{ l.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ l.actor_name }} <span class="muted">{{ l.actor_telegram_id or '' }}</span></td><td>{{ l.action }}</td><td>{{ l.target }}</td><td>{{ l.details }}</td><td>{{ l.source }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">Hali yo'q</td></tr>{% endfor %}</table></div>{{ m.pager(page, pages) }}</div>{% endblock %}

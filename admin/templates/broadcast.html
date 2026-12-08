@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block h1 %}📣 Xabar tarqatish{% endblock %}
+{% block body %}
+<div class="card"><h2>Yangi xabar</h2><p class="muted">Qabul qiluvchilar: <b>{{ audience }}</b> ta (bloklanganlar va bildirishnomani o'chirganlar kirmaydi). Xabarni bot jarayoni Telegram limitlariga rioya qilib yuboradi.</p>
+<form method="post" action="/broadcast" data-confirm="Xabar barcha foydalanuvchilarga yuboriladi. Tasdiqlaysizmi?"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="row"><div><label>Turi</label><select name="kind"><option value="text">Oddiy matn</option><option value="photo">Rasm (file_id)</option><option value="video">Video (file_id)</option></select></div>
+<div><label>Rasm/video file_id (matndan boshqa turlar uchun)</label><input name="file_id"></div></div>
+<label>Matn / izoh</label><textarea name="text" required></textarea>
+<div class="row"><div><label>Tugma matni (ixtiyoriy)</label><input name="button_text"></div><div><label>Tugma havolasi (https://)</label><input name="button_url"></div></div>
+<p><label style="display:inline-flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" name="confirm" value="yes" style="width:auto"> Yuborishni tasdiqlayman</label></p>
+<button>📣 Navbatga qo'yish</button></form></div>
+<div class="card"><h2>Kampaniyalar</h2><div class="scroll"><table><tr><th>#</th><th>Turi</th><th>Holat</th><th>Yuborildi</th><th>Bloklagan</th><th>Xatolik</th><th>Vaqt</th><th></th></tr>
+{% for c in camps %}<tr><td>{{ c.id }}</td><td>{{ c.kind }}</td><td><span class="badge">{{ c.status }}</span></td><td>{{ c.sent }} / {{ c.total }}</td><td>{{ c.blocked }}</td><td>{{ c.failed }}{% if c.last_error %} <span class="muted" title="{{ c.last_error }}">ⓘ</span>{% endif %}</td><td>{{ c.created_at.strftime('%d.%m %H:%M') }}</td>
+<td>{% if c.status in ('queued','running') %}<form method="post" action="/broadcast/{{ c.id }}/cancel" data-confirm="Kampaniya bekor qilinsinmi?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger sm">Bekor</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">Hali yo'q</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

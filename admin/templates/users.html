@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}{% block h1 %}👥 Foydalanuvchilar{% endblock %}
+{% block body %}
+<div class="card"><form method="get" class="inline"><input name="q" value="{{ q }}" placeholder="ID, username yoki ism" style="min-width:240px"><button>🔎 Qidirish</button></form></div>
+<div class="card"><div class="scroll"><table><tr><th>Telegram ID</th><th>Ism</th><th>Username</th><th>Ro'yxatdan</th><th>Holat</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.telegram_id }}</td><td>{{ u.full_name }}</td><td>{{ '@' ~ u.username if u.username else '—' }}</td><td>{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+<td>{% if u.is_blocked %}<span class="badge b-err">🚫 bloklangan</span>{% else %}<span class="badge b-ok">faol</span>{% endif %}{% if u.bot_blocked %} <span class="badge">botni bloklagan</span>{% endif %}</td>
+<td>{% if ctx.has('users.block') %}<form method="post" action="/users/{{ u.telegram_id }}/{{ 'unblock' if u.is_blocked else 'block' }}" data-confirm="{{ 'Blokdan chiqarilsinmi?' if u.is_blocked else 'Foydalanuvchi bloklansinmi?' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="{{ 'ok' if u.is_blocked else 'danger' }} sm">{{ 'Blokdan chiqarish' if u.is_blocked else 'Bloklash' }}</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">Topilmadi</td></tr>{% endfor %}</table></div>
+{{ m.pager(page, pages, '&q=' ~ q) }}<p class="muted">Jami: {{ total }}</p></div>
+{% endblock %}

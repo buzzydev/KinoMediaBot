@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block h1 %}⚙️ Bot sozlamalari{% endblock %}
+{% block body %}<div class="card"><form method="post" action="/settings"><input type="hidden" name="csrf" value="{{ csrf }}">
+<p><label style="display:inline-flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" name="subscription_required" {{ 'checked' if s.subscription_required|lower in ('true','1','yes','on') }} style="width:auto"> 📢 Majburiy obuna yoqilgan</label></p>
+<p><label style="display:inline-flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" name="notify_new_content" {{ 'checked' if s.notify_new_content|lower in ('true','1','yes','on') }} style="width:auto"> 🔔 Yangi kontent nashr etilganda bildirishnoma yuborish</label></p>
+<button>💾 Saqlash</button></form></div>{% endblock %}

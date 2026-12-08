@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block h1 %}🚨 Monitoring{% endblock %}
+{% block body %}
+<div class="grid g4">
+<div class="stat"><b>{{ '✅' if m.db else '❌' }}</b><span>🗄 Database</span></div>
+<div class="stat"><b>{{ '✅' if m.bot else '❌' }}</b><span>🤖 Bot {% if m.bot_age_sec is not none %}({{ m.bot_age_sec|int }} s oldin){% endif %}</span></div>
+<div class="stat"><b>✅</b><span>🌐 Web panel (uptime {{ (m.uptime_sec // 60) }} daq)</span></div>
+<div class="stat"><b>{{ m.last_backup.finished_at.strftime('%d.%m %H:%M') if m.last_backup else '—' }}</b><span>💾 Oxirgi muvaffaqiyatli backup</span></div>
+<div class="stat"><b>{{ m.queued_campaigns or 0 }}</b><span>📣 Navbatdagi kampaniyalar</span></div>
+<div class="stat"><b>{{ m.open_reports or 0 }}</b><span>🚨 Ochiq shikoyatlar</span></div>
+<div class="stat"><b>{{ m.pending_content or 0 }}</b><span>⏳ Tasdiq kutayotgan kontent</span></div>
+<div class="stat"><b>{{ m.python }}</b><span>Python</span></div></div>
+{% if m.last_backup_failed %}<div class="card"><b class="b-err">Oxirgi muvaffaqiyatsiz backup:</b> {{ m.last_backup_failed.started_at.strftime('%d.%m %H:%M') }} — {{ m.last_backup_failed.error }}</div>{% endif %}
+<div class="card"><h2>❗ Oxirgi xatolar (shu jarayon)</h2>{% for e in m.errors or [] %}<p><span class="muted">{{ e.time.strftime('%H:%M:%S') }}</span> <code>{{ e.logger }}</code> {{ e.message }}</p>{% else %}<p class="muted">Xatolar yo'q</p>{% endfor %}</div>
+{% if diag %}<div class="card"><h2>🛠 Diagnostika</h2>
+<p>⚠️ Yuborishda xato bergan media: {% for c in diag.broken %}<a href="/content/{{ c.id }}">#{{ c.code }}</a> {% else %}—{% endfor %}</p>
+<p>🎞 Media'siz kino/multfilm: {% for c in diag.no_media %}<a href="/content/{{ c.id }}">#{{ c.code }}</a> {% else %}—{% endfor %}</p>
+<p>📺 Qismsiz serial/anime: {% for c in diag.series_no_eps %}<a href="/content/{{ c.id }}">#{{ c.code }}</a> {% else %}—{% endfor %}</p>
+<p>⚠️ Xatoli qismlar: {{ diag.broken_episodes|length }} ta · 🖼 Posteri yo'q (nashr etilgan): {{ diag.no_poster }} ta</p></div>{% endif %}
+{% endblock %}

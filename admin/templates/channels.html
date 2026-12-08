@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block h1 %}📢 Majburiy obuna{% endblock %}
+{% block body %}
+<div class="card inline"><b>Majburiy obuna:</b> {% if required %}<span class="badge b-ok">✅ yoqilgan</span>{% else %}<span class="badge b-err">❌ o'chirilgan</span>{% endif %}
+<form method="post" action="/channels/global"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost sm">Almashtirish</button></form></div>
+<div class="card"><h2>Kanal qo'shish</h2><form method="post" action="/channels"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="row">
+<div><label>Nomi *</label><input name="title" required></div><div><label>Username (@siz)</label><input name="username"></div>
+<div><label>Telegram ID * (-100...)</label><input name="chat_id" required></div><div><label>Obuna havolasi (shaxsiy kanal uchun)</label><input name="invite_url" placeholder="https://t.me/+..."></div></div>
+<p><button>➕ Qo'shish</button> <span class="muted">Bot kanalda ADMIN bo'lishi shart. Telegram'da qulayroq: bot → /admin → Majburiy obuna (kanal avtomatik aniqlanadi).</span></p></form></div>
+<div class="card"><div class="scroll"><table><tr><th>Nomi</th><th>Havola</th><th>ID</th><th>Holat</th><th></th></tr>
+{% for ch in channels %}<tr><td>{{ ch.title }}</td><td>{{ ('@' ~ ch.username) if ch.username else (ch.invite_url or '—') }}</td><td>{{ ch.chat_id }}</td>
+<td>{% if ch.is_active %}<span class="badge b-ok">faol</span>{% else %}<span class="badge">nofaol</span>{% endif %}{% if ch.last_error %}<br><span class="b-err" style="font-size:12px">⚠️ {{ ch.last_error }}</span>{% endif %}</td>
+<td class="inline"><form method="post" action="/channels/{{ ch.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost sm">{{ 'O‘chirib qo‘yish' if ch.is_active else 'Yoqish' }}</button></form>
+<form method="post" action="/channels/{{ ch.id }}/delete" data-confirm="Kanal o'chirilsinmi?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger sm">🗑</button></form></td></tr>
+<tr><td colspan="5"><form method="post" action="/channels/{{ ch.id }}/edit" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input name="title" value="{{ ch.title }}" style="width:180px"><input name="username" value="{{ ch.username or '' }}" placeholder="username" style="width:140px"><input name="invite_url" value="{{ ch.invite_url or '' }}" placeholder="https://t.me/+..." style="width:220px"><button class="ghost sm">✏️ Tahrirlash</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="muted">Kanallar yo'q</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

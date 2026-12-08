@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Admin{% endblock %} · Kino & Anime</title>
+<link rel="stylesheet" href="/static/app.css"><script src="/static/app.js"></script>
+</head>
+<body>
+{% if ctx %}
+<div class="layout">
+  <aside class="side">
+    <div class="brand">🎬 Kino & Anime</div>
+    {% for url, label in nav %}<a href="{{ url }}" class="{{ 'on' if path == url else '' }}">{{ label }}</a>{% endfor %}
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div class="inline"><button class="ghost burger" onclick="toggleMenu()">☰</button><h1>{% block h1 %}{% endblock %}</h1></div>
+      <div class="inline">
+        <span class="badge">{{ ctx.role_title }} · {{ ctx.name }}</span>
+        <button class="ghost sm" onclick="toggleTheme()" type="button">🌓</button>
+        <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost sm">Chiqish</button></form>
+      </div>
+    </div>
+    {% block body %}{% endblock %}
+  </main>
+</div>
+{% else %}{% block public %}{% endblock %}{% endif %}
+<div id="toasts"></div>
+{% for f in flashes %}<span hidden data-toast="{{ f.t }}" data-kind="{{ f.k }}"></span>{% endfor %}
+<div class="modal-bg" id="confirm"><div class="modal"><h2>Tasdiqlang</h2><p id="confirm-text"></p>
+<div class="inline"><button id="confirm-yes" class="danger" type="button">Ha</button><button id="confirm-no" class="ghost" type="button">Bekor qilish</button></div></div></div>
+</body></html>

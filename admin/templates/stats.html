@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block h1 %}📈 Statistika{% endblock %}
+{% block body %}
+<div class="card"><h2>Oxirgi 30 kun</h2><canvas id="ch" height="110"></canvas></div>
+<div class="grid g2">
+<div class="card"><h2>👁 Eng ko'p ko'rilganlar</h2><table>{% for c in top_views %}<tr><td>{{ c.title }} <span class="muted">#{{ c.code }}</span></td><td>{{ c.views_count }}</td></tr>{% else %}<tr><td class="muted">Ma'lumot yo'q</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>📥 Eng ko'p yuklanganlar</h2><table>{% for c in top_dl %}<tr><td>{{ c.title }} <span class="muted">#{{ c.code }}</span></td><td>{{ c.downloads_count }}</td></tr>{% else %}<tr><td class="muted">Ma'lumot yo'q</td></tr>{% endfor %}</table></div>
+</div>
+<div class="card"><h2>🏆 Eng faol foydalanuvchilar</h2><table><tr><th>#</th><th>Ism</th><th>Username</th><th>Ko'rishlar</th></tr>
+{% for u in ranking %}<tr><td>{{ loop.index }}</td><td>{{ u.name }}</td><td>{{ '@' ~ u.username if u.username else '—' }}</td><td>{{ u.views }}</td></tr>{% else %}<tr><td colspan="4" class="muted">Ma'lumot yo'q</td></tr>{% endfor %}</table></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>(function(){var s={{ series|tojson }};if(!window.Chart)return;
+new Chart(document.getElementById('ch'),{type:'bar',data:{labels:s.labels.map(function(x){return x.slice(5)}),datasets:[
+{label:'Yangi foydalanuvchilar',data:s.users,backgroundColor:'#6c5ce7'},{label:"Ko'rishlar",data:s.views,backgroundColor:'#12b886'},{label:'Yuklashlar',data:s.downloads,backgroundColor:'#f59f00'}]},
+options:{plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})})();</script>
+{% endblock %}
